@@ -15,7 +15,9 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 @keyframes fall{to{transform:translateY(105vh) rotate(180deg)}}
 
 .side-dots{position:fixed;right:10px;top:12px;display:flex;flex-direction:column;gap:12px;z-index:5}
-.side-dots span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0006}
+.side-dots button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 6px #0006;padding:0}
+.side-dots button:hover{transform:scale(1.15)}
+body[data-theme=foret]{--bg:#16301f}body[data-theme=rose]{--bg:#3a1c34}body[data-theme=noel]{--bg:#3a1a1f}
 
 .top{position:relative;z-index:1;text-align:center;padding:26px 14px 6px}
 .logo{display:inline-block;position:relative;background:#f7d65a;color:#2a2233;padding:6px 26px;border-radius:8px;

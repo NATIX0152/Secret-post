@@ -53,6 +53,7 @@
     if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
     return `il y a ${Math.floor(s / 86400)} j`;
   };
+  const info = h => { $('#infoBody').innerHTML = h; $('#info').showModal(); };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
 
@@ -95,13 +96,28 @@
       case 'react': { const k = n.mine.indexOf(i); if (k >= 0) { n.mine.splice(k, 1); n.r[i]--; } else { n.mine.push(i); n.r[i]++; } break; }
       case 'vote': if (n.voted === null) { n.voted = i; n.poll[i].v++; } break;
       case 'del': state.notes = state.notes.filter(x => x !== n); break;
-      case 'share': navigator.clipboard?.writeText(n.t).then(() => toast('Copié 📋'), () => toast('Impossible de copier')); return;
+      case 'share': copy(n.t); return;
       case 'cm': openCm = n.id; showComments(); return;
     }
     save(); render();
   }
   $('#wall').addEventListener('click', onClick);
   $('#potd').addEventListener('click', onClick);
+
+  function copy(t) {
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      if (ok) toast('Copié 📋'); else info('<h2>Copie le texte</h2><p>' + esc(t) + '</p>');
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copié 📋'), fallback); else fallback();
+  }
+
+  // themes
+  const setTheme = t => { document.body.dataset.theme = t; try { localStorage.setItem(KEY + '-theme', t); } catch (e) {} };
+  try { setTheme(localStorage.getItem(KEY + '-theme') || 'nuit'); } catch (e) { setTheme('nuit'); }
+  document.querySelector('.side-dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTheme(b.dataset.theme); toast('Thème : ' + b.title); } });
 
   // comments
   function showComments() {
@@ -162,7 +178,6 @@
   };
 
   // info
-  const info = h => { $('#infoBody').innerHTML = h; $('#info').showModal(); };
   $('#rulesBtn').onclick = () => info('<h2>📜 Règles du mur</h2><ul><li>Reste bienveillant·e 💛</li><li>Pas d\'insultes, ni de harcèlement</li><li>Ne cite jamais le nom de quelqu\'un</li><li>Pas d\'infos privées (numéro, adresse…)</li></ul>');
   $('#howBtn').onclick = () => info('<h2>❓ Comment ça marche</h2><ul><li>Appuie sur <b>+</b> pour écrire un post-it</li><li>Personne ne sait qui l\'a écrit : aucun compte, aucun nom</li><li>Réagis avec les emojis, ❤️ et commente</li><li>Le post-it le plus aimé devient le <b>Post-it du jour</b></li><li>🎲 te fait tomber sur un post-it au hasard</li></ul>');
 
