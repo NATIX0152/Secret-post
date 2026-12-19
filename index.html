@@ -10,11 +10,14 @@
 <body>
 <div id="snow"></div>
 
-<aside class="side-dots" aria-label="Thèmes">
-  <button data-theme="nuit" style="background:#b57bff" title="Nuit">🎵</button><button data-theme="foret" style="background:#7ddc6a" title="Forêt">🌲</button><button data-theme="noel" style="background:#ffb14a" title="Noël">🎄</button><button data-theme="rose" style="background:#ff8fb0" title="Rose">🧦</button>
+<aside class="side-dots" aria-label="Réglages">
+  <button id="tLight" style="background:#b57bff" title="Mode clair / sombre">☀️</button>
+  <button id="tSound" style="background:#7ddc6a" title="Son">🔇</button>
+  <button id="tSeason" style="background:#ffb14a" title="Effets de saison">🎄</button>
+  <button id="tFont" style="background:#ff8fb0" title="Écriture manuscrite">✏️</button>
 </aside>
 
-<header class="top">
+<header class="top" id="top">
   <div class="logo"><span class="pin"></span><h1>Post-it Anonyme</h1><span class="hat">🎅</span></div>
   <p class="tagline">Laisse un petit mot. Personne ne saura que c'est toi</p>
   <span class="count" id="count">0 post-its</span>
@@ -26,6 +29,7 @@
       <button data-sort="liked">❤️ Plus aimés</button>
     </div>
     <div class="colors" id="colorFilter" aria-label="Filtrer par couleur"></div>
+    <button class="miniAdd" id="addBtn2" title="Écrire un post-it">+</button>
   </div>
   <nav class="links">
     <button id="rulesBtn">📜 Règles du mur</button>
@@ -74,7 +78,7 @@
   <button class="ghost" onclick="document.getElementById('comments').close()">Fermer</button>
 </dialog>
 
-<div id="toast"></div>
+<div id="toasts"></div>
 <script src="app.js"></script>
 </body>
 </html>

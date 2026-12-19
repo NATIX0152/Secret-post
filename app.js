@@ -55,7 +55,21 @@
   };
   const info = h => { $('#infoBody').innerHTML = h; $('#info').showModal(); };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
+  const toast = m => {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; $('#toasts').appendChild(t);
+    setTimeout(() => t.classList.add('out'), 1800); setTimeout(() => t.remove(), 2200);
+  };
+  // sons
+  let sound = false, actx;
+  const beep = (f = 660, d = .08) => {
+    if (!sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'triangle';
+      g.gain.setValueAtTime(.15, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+    } catch (e) {}
+  };
 
   function card(n, big) {
     const tv = n.poll ? n.poll.reduce((a, o) => a + o.v, 0) : 0;
@@ -99,7 +113,7 @@
       case 'share': copy(n.t); return;
       case 'cm': openCm = n.id; showComments(); return;
     }
-    save(); render();
+    beep(n && n.liked ? 880 : 520); save(); render();
   }
   $('#wall').addEventListener('click', onClick);
   $('#potd').addEventListener('click', onClick);
@@ -114,10 +128,30 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Copié 📋'), fallback); else fallback();
   }
 
-  // themes
-  const setTheme = t => { document.body.dataset.theme = t; try { localStorage.setItem(KEY + '-theme', t); } catch (e) {} };
-  try { setTheme(localStorage.getItem(KEY + '-theme') || 'nuit'); } catch (e) { setTheme('nuit'); }
-  document.querySelector('.side-dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setTheme(b.dataset.theme); toast('Thème : ' + b.title); } });
+  // réglages
+  const P = KEY + '-prefs'; let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem(P) || '{}'); } catch (e) {}
+  const savePrefs = () => { try { localStorage.setItem(P, JSON.stringify(prefs)); } catch (e) {} };
+  function applyPrefs() {
+    document.body.classList.toggle('light', !!prefs.light);
+    document.body.classList.toggle('noseason', prefs.season === false);
+    document.body.classList.toggle('plain', !!prefs.plain);
+    $('#tLight').textContent = prefs.light ? '🌙' : '☀️';
+    $('#tSound').textContent = sound ? '🔊' : '🔇';
+    $('#tSound').classList.toggle('off', !sound);
+    $('#tSeason').classList.toggle('off', prefs.season === false);
+    $('#tFont').classList.toggle('off', !!prefs.plain);
+  }
+  $('#tLight').onclick = () => { prefs.light = !prefs.light; savePrefs(); applyPrefs(); toast(prefs.light ? '☀️ Mode clair' : '🌙 Mode sombre'); beep(520); };
+  $('#tSound').onclick = () => { sound = !sound; applyPrefs(); toast(sound ? '🔊 Son activé !' : '🔇 Son désactivé !'); beep(880); };
+  $('#tSeason').onclick = () => { prefs.season = prefs.season === false; savePrefs(); applyPrefs(); toast(prefs.season === false ? '🎄 Effets de saison désactivés !' : '🎄 Effets de saison activés !'); beep(740); };
+  $('#tFont').onclick = () => { prefs.plain = !prefs.plain; savePrefs(); applyPrefs(); toast(prefs.plain ? '✏️ Police simple' : '✏️ Écriture manuscrite'); beep(600); };
+  applyPrefs();
+
+  // en-tête compact au scroll
+  const topEl = $('#top');
+  const onScroll = () => topEl.classList.toggle('compact', window.scrollY > 90);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // comments
   function showComments() {
@@ -153,6 +187,7 @@
     types.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   });
   $('#colorPick').remove();
+  $('#addBtn2').onclick = () => $('#addBtn').click();
   $('#addBtn').onclick = () => { $('#form').reset(); $('#pollOpts').hidden = true; $('#chars').textContent = '0/160'; $('#composer').showModal(); };
   $('#cancel').onclick = () => $('#composer').close();
   $('#text').addEventListener('input', e => $('#chars').textContent = `${e.target.value.length}/160`);
@@ -165,7 +200,7 @@
       if (o.length >= 2) poll = o.map(l => ({ l, v: 0 }));
     }
     state.notes.unshift({ id: 'n' + Date.now(), t, c: newColor, tag: newTag, poll, likes: 0, r: [0, 0, 0, 0], mine: [], liked: false, voted: null, cm: [], ts: Date.now(), rot: Math.random() * 5 - 2.5, own: true });
-    save(); render(); toast('Post-it collé ! 📌');
+    save(); render(); beep(700); toast('Post-it collé ! 📌');
   });
 
   // dice
