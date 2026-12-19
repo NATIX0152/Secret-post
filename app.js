@@ -139,12 +139,43 @@
     $('#tLight').textContent = prefs.light ? '🌙' : '☀️';
     $('#tSound').textContent = sound ? '🔊' : '🔇';
     $('#tSound').classList.toggle('off', !sound);
-    $('#tSeason').classList.toggle('off', prefs.season === false);
     $('#tFont').classList.toggle('off', !!prefs.plain);
   }
   $('#tLight').onclick = () => { prefs.light = !prefs.light; savePrefs(); applyPrefs(); toast(prefs.light ? '☀️ Mode clair' : '🌙 Mode sombre'); beep(520); };
   $('#tSound').onclick = () => { sound = !sound; applyPrefs(); toast(sound ? '🔊 Son activé !' : '🔇 Son désactivé !'); beep(880); };
-  $('#tSeason').onclick = () => { prefs.season = prefs.season === false; savePrefs(); applyPrefs(); toast(prefs.season === false ? '🎄 Effets de saison désactivés !' : '🎄 Effets de saison activés !'); beep(740); };
+  // 🎄 effet "trou noir" : tout est aspiré vers le sapin
+  let swallowed = false, busy = false;
+  const SEL = '.note,.logo,.tagline,.count,#search,.seg,#colorFilter,.links button,.miniAdd,.potd-label,.fab,.side-dots button:not(#tSeason),#empty,#snow';
+  const treeCenter = () => { const r = $('#tSeason').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  function suck(back) {
+    if (busy) return; busy = true;
+    const [tx, ty] = treeCenter(), vh = innerHeight, els = [...document.querySelectorAll(SEL)];
+    const tree = $('#tSeason'); tree.classList.remove('pulse'); void tree.offsetWidth; tree.classList.add('pulse');
+    let maxEnd = 0, k = 0;
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const visible = r.bottom > 0 && r.top < vh && r.width > 0;
+      if (!back && !visible) { el.classList.add('swallowed'); return; }
+      if (back) el.classList.remove('swallowed');
+      if (!visible && back) return;
+      const dx = tx - (r.left + r.width / 2), dy = ty - (r.top + r.height / 2);
+      const spin = (dx > 0 ? 1 : -1) * 540;
+      const away = { transform: `translate(${dx}px,${dy}px) rotate(${spin}deg) scale(0)`, opacity: 0 };
+      const home = { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 };
+      const delay = Math.min(k++ * 25, 500), dur = 800;
+      maxEnd = Math.max(maxEnd, delay + dur);
+      const a = el.animate(back ? [away, home] : [home, away], { duration: dur, delay, easing: back ? 'cubic-bezier(.2,.8,.3,1)' : 'cubic-bezier(.6,0,.9,.4)', fill: 'both' });
+      a.onfinish = () => { if (!back) el.classList.add('swallowed'); a.cancel(); };
+    });
+    document.body.classList.toggle('void', !back);
+    setTimeout(() => { busy = false; }, maxEnd + 50);
+  }
+  $('#tSeason').onclick = () => {
+    if (busy) return;
+    swallowed = !swallowed; suck(!swallowed);
+    $('#tSeason').classList.toggle('off', false);
+    toast(swallowed ? '🎄 Tout a été aspiré par le sapin ! Rappuie pour tout ramener' : '🎄 Tout est revenu !'); beep(swallowed ? 200 : 800, .3);
+  };
   $('#tFont').onclick = () => { prefs.plain = !prefs.plain; savePrefs(); applyPrefs(); toast(prefs.plain ? '✏️ Police simple' : '✏️ Écriture manuscrite'); beep(600); };
   applyPrefs();
 
