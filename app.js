@@ -41,8 +41,9 @@
     ts: now - i * 90000 - (i > 0 ? 3600000 * 4 : 0), rot: ((i * 37) % 7 - 3) * 0.8,
   }));
 
-  let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { notes: seed() };
-  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  let state; try { state = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  state = state || { notes: seed() };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   let sort = 'recent', color = 'all', q = '', openCm = null;
 
   const ago = ts => {
@@ -93,7 +94,7 @@
       case 'like': n.liked = !n.liked; n.likes += n.liked ? 1 : -1; break;
       case 'react': { const k = n.mine.indexOf(i); if (k >= 0) { n.mine.splice(k, 1); n.r[i]--; } else { n.mine.push(i); n.r[i]++; } break; }
       case 'vote': if (n.voted === null) { n.voted = i; n.poll[i].v++; } break;
-      case 'del': if (confirm('Supprimer ton post-it ?')) state.notes = state.notes.filter(x => x !== n); break;
+      case 'del': state.notes = state.notes.filter(x => x !== n); break;
       case 'share': navigator.clipboard?.writeText(n.t).then(() => toast('Copié 📋'), () => toast('Impossible de copier')); return;
       case 'cm': openCm = n.id; showComments(); return;
     }
