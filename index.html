@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-it Anonyme</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="snow"></div>
+
+<aside class="side-dots" aria-hidden="true">
+  <span style="background:#b57bff">🎵</span><span style="background:#7ddc6a">🌲</span><span style="background:#ffb14a">🎄</span><span style="background:#ff8fb0">🧦</span>
+</aside>
+
+<header class="top">
+  <div class="logo"><span class="pin"></span><h1>Post-it Anonyme</h1><span class="hat">🎅</span></div>
+  <p class="tagline">Laisse un petit mot. Personne ne saura que c'est toi</p>
+  <span class="count" id="count">0 post-its</span>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="🔍 Chercher un mot…" aria-label="Chercher">
+    <div class="seg" id="sort">
+      <button data-sort="recent" class="on">🕒 Récents</button>
+      <button data-sort="liked">❤️ Plus aimés</button>
+    </div>
+    <div class="colors" id="colorFilter" aria-label="Filtrer par couleur"></div>
+  </div>
+  <nav class="links">
+    <button id="rulesBtn">📜 Règles du mur</button>
+    <button id="howBtn">❓ Comment ça marche</button>
+  </nav>
+</header>
+
+<main>
+  <section id="potd" hidden>
+    <div class="potd-label">🏆 Post-it du jour</div>
+    <div id="potdCard"></div>
+  </section>
+  <section class="wall" id="wall"></section>
+  <p id="empty" class="empty" hidden>Rien trouvé… sois le premier à écrire un mot ✍️</p>
+</main>
+
+<button class="fab dice" id="diceBtn" title="Post-it au hasard">🎲</button>
+<button class="fab add" id="addBtn" title="Écrire un post-it">+</button>
+
+<dialog id="composer">
+  <form method="dialog" id="form">
+    <h2>Nouveau post-it</h2>
+    <div class="types" id="types"></div>
+    <textarea id="text" maxlength="160" rows="4" placeholder="Écris ton message anonyme…" required></textarea>
+    <div class="poll-opts" id="pollOpts" hidden>
+      <input class="opt" maxlength="30" placeholder="Choix 1">
+      <input class="opt" maxlength="30" placeholder="Choix 2">
+      <input class="opt" maxlength="30" placeholder="Choix 3 (facultatif)">
+    </div>
+    <div class="row"><span id="chars">0/160</span>
+      <label class="pollToggle"><input type="checkbox" id="pollCheck"> Sondage</label></div>
+    <div class="colors pick" id="colorPick"></div>
+    <div class="actions">
+      <button type="button" id="cancel" class="ghost">Annuler</button>
+      <button type="submit" class="primary">Coller sur le mur 📌</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="info"><div id="infoBody"></div><button class="primary" onclick="document.getElementById('info').close()">OK</button></dialog>
+
+<dialog id="comments">
+  <h2>💬 Commentaires</h2>
+  <div id="cList"></div>
+  <form id="cForm"><input id="cInput" maxlength="100" placeholder="Réponds anonymement…" required><button class="primary">Envoyer</button></form>
+  <button class="ghost" onclick="document.getElementById('comments').close()">Fermer</button>
+</dialog>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
