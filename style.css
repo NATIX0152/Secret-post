@@ -140,8 +140,8 @@ body.noseason #snow,body.noseason .logo .hat{display:none}
 .side-dots{z-index:12}
 
 .swallowed{visibility:hidden !important}
-body.void{overflow:hidden}
-body.void .top{background:transparent}
+
+
 #tSeason{position:relative}
 #tSeason.pulse{animation:pulse .9s ease-out}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ffb14a}50%{transform:scale(1.5);box-shadow:0 0 30px 14px #ffb14acc}100%{box-shadow:0 0 0 0 #ffb14a00}}

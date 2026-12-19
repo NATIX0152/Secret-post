@@ -134,7 +134,6 @@
   const savePrefs = () => { try { localStorage.setItem(P, JSON.stringify(prefs)); } catch (e) {} };
   function applyPrefs() {
     document.body.classList.toggle('light', !!prefs.light);
-    document.body.classList.toggle('noseason', prefs.season === false);
     document.body.classList.toggle('plain', !!prefs.plain);
     $('#tLight').textContent = prefs.light ? '🌙' : '☀️';
     $('#tSound').textContent = sound ? '🔊' : '🔇';
@@ -143,9 +142,10 @@
   }
   $('#tLight').onclick = () => { prefs.light = !prefs.light; savePrefs(); applyPrefs(); toast(prefs.light ? '☀️ Mode clair' : '🌙 Mode sombre'); beep(520); };
   $('#tSound').onclick = () => { sound = !sound; applyPrefs(); toast(sound ? '🔊 Son activé !' : '🔇 Son désactivé !'); beep(880); };
-  // 🎄 effet "trou noir" : tout est aspiré vers le sapin
-  let swallowed = false, busy = false;
-  const SEL = '.note,.logo,.tagline,.count,#search,.seg,#colorFilter,.links button,.miniAdd,.potd-label,.fab,.side-dots button:not(#tSeason),#empty,#snow';
+  // 🎄 mode Noël : flocons + bonnet aspirés par le sapin
+  let swallowed = prefs.season === false, busy = false;
+  if (swallowed) document.querySelectorAll('#snow i,.logo .hat').forEach(e => e.classList.add('swallowed'));
+  const SEL = '#snow i,.logo .hat';
   const treeCenter = () => { const r = $('#tSeason').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   function suck(back) {
     if (busy) return; busy = true;
@@ -167,14 +167,13 @@
       const a = el.animate(back ? [away, home] : [home, away], { duration: dur, delay, easing: back ? 'cubic-bezier(.2,.8,.3,1)' : 'cubic-bezier(.6,0,.9,.4)', fill: 'both' });
       a.onfinish = () => { if (!back) el.classList.add('swallowed'); a.cancel(); };
     });
-    document.body.classList.toggle('void', !back);
     setTimeout(() => { busy = false; }, maxEnd + 50);
   }
   $('#tSeason').onclick = () => {
     if (busy) return;
-    swallowed = !swallowed; suck(!swallowed);
+    swallowed = !swallowed; prefs.season = !swallowed; savePrefs(); suck(!swallowed);
     $('#tSeason').classList.toggle('off', false);
-    toast(swallowed ? '🎄 Tout a été aspiré par le sapin ! Rappuie pour tout ramener' : '🎄 Tout est revenu !'); beep(swallowed ? 200 : 800, .3);
+    toast(swallowed ? '🎄 Effets de saison désactivés !' : '🎄 Effets de saison activés !'); beep(swallowed ? 200 : 800, .3);
   };
   $('#tFont').onclick = () => { prefs.plain = !prefs.plain; savePrefs(); applyPrefs(); toast(prefs.plain ? '✏️ Police simple' : '✏️ Écriture manuscrite'); beep(600); };
   applyPrefs();
